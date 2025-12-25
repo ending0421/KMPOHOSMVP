@@ -1,10 +1,23 @@
 # KMP HarmonyOS MVP
 
-一个展示如何将 Kotlin Multiplatform (KMP) 项目拓展到 HarmonyOS 平台的 MVP 实现。
+一个研究并实现 Kotlin Multiplatform 对 HarmonyOS 平台支持的完整项目，包含两种实现方案的对比分析和 MVP 实施指南。
 
 ## 项目概述
 
-本项目通过分析腾讯 TDS 团队的 [KuiklyUI](https://github.com/Tencent-TDS/KuiklyUI) 框架，提取核心技术要点，并在一个简化的 KMP 项目中实现 HarmonyOS 支持。
+本项目包含两个核心部分：
+
+### 1. 技术研究与分析
+通过深入研究现有的 HarmonyOS Kotlin Native 实现方案（zxystd/Kotlin-OHOS 和 Tencent ovCompose），系统化地梳理出**为 Kotlin Native 添加新目标平台的完整工作流程**，提供从编译器级支持到应用层集成的全方位指南。
+
+### 2. 实践验证（C++ Bridge MVP）
+基于对腾讯 TDS 团队 [KuiklyUI](https://github.com/Tencent-TDS/KuiklyUI) 框架的分析，实现了一个使用 C++ Bridge 的应用层方案，作为快速验证的 MVP。
+
+### 核心价值
+
+- ✅ **深度技术分析**：对比两种主流实现方案，识别核心技术要点
+- ✅ **可复用流程**：梳理出的流程不仅适用于 HarmonyOS，可用于添加任何新的 Kotlin Native 目标
+- ✅ **完整实施指南**：从分析到实现的 4 周 MVP 计划
+- ✅ **实践验证**：包含可运行的示例代码和完整应用
 
 **特点**:
 - ✅ 完整的 Kotlin Native 到 HarmonyOS 编译流程
@@ -93,11 +106,14 @@ KMPOHOSMVP/
 │   ├── build-profile.json5
 │   └── oh-package.json5
 │
-├── docs/                    # 文档（2100+ 行）
-│   ├── 01-KuiklyUI分析报告.md        # 631 行
-│   ├── 02-实现说明文档.md            # 1025 行
-│   ├── 03-项目评估与对比分析.md      # 详细评估
-│   └── 04-FFI集成实现指南.md         # FFI 完整实现
+├── docs/                    # 文档（5000+ 行）
+│   ├── 01-KuiklyUI分析报告.md        # KuiklyUI 技术分析
+│   ├── 02-实现说明文档.md            # C++ Bridge 实现说明
+│   ├── 03-项目评估与对比分析.md      # 技术方案对比
+│   ├── 04-FFI集成实现指南.md         # FFI/NAPI 集成
+│   ├── 05-FFI集成完成总结.md         # FFI 实现总结
+│   ├── 06-为Kotlin_Native添加HarmonyOS目标分析报告.md  # ⭐ 核心分析报告
+│   └── 07-MVP实现指南.md             # ⭐ 4周 MVP 实施计划
 │
 ├── build_android_ios.sh     # Android/iOS 构建脚本
 ├── build_ohos.sh            # HarmonyOS 构建脚本
@@ -198,10 +214,92 @@ nm -D composeApp/build/bin/ohosArm64/debugShared/libcomposeApp.so | grep KMP
 
 详细说明请查看：[ohosApp/README.md](ohosApp/README.md)
 
+## ⭐ Kotlin Native 目标支持研究
+
+### 核心研究成果
+
+本项目的重要贡献是系统化地研究了**如何为 Kotlin Native 添加新的目标平台支持**。通过分析现有实现，我们梳理出两种主要路径：
+
+#### 方案对比
+
+| 特性 | zxystd/Kotlin-OHOS（社区） | Tencent KBA（腾讯） | 本项目 C++ Bridge |
+|------|---------------------------|---------------------|-------------------|
+| 实现方式 | 预编译工具链 | 编译器分支 | C++ 桥接层 |
+| 开源性 | ✅ 开源 | ❌ 闭源 | ✅ 开源 |
+| 编译器级支持 | ✅ 是 | ✅ 是 | ❌ 否 |
+| 实现难度 | ⭐⭐⭐ 中高 | ⭐⭐⭐⭐⭐ 极高 | ⭐⭐ 中等 |
+| MVP 时间 | 2-4 周 | 3-6 个月 | 1-2 周 |
+| Gradle 集成 | `ohosArm64()` | `ohosArm64()` | 手动配置 |
+
+### 关键技术要点
+
+为 Kotlin Native 添加新目标需要：
+
+1. **KonanTarget 扩展** (`KonanTarget.kt`)
+   - 添加新的目标枚举（如 `OHOS_ARM64`）
+   - 定义 Family（如 `OHOS`）
+   - 配置 Architecture（可复用 `ARM64`）
+
+2. **HostManager 配置**
+   - 声明哪些构建主机可以编译该目标
+   - 配置交叉编译支持
+
+3. **LLVM 工具链**
+   - 配置目标三元组（如 `aarch64-unknown-linux-ohos`）
+   - 设置系统根路径（sysroot）
+   - 配置链接器标志和系统库
+
+4. **Cinterop 实现**
+   - 创建 `.def` 文件绑定平台 API
+   - 配置 NAPI、ArkUI 等系统库
+
+5. **Gradle 插件**
+   - 添加 `ohosArm64()` DSL 扩展
+   - 实现编译和链接任务
+
+### 推荐实施路径
+
+根据分析报告，我们推荐：
+
+- **短期（MVP）**: 使用 zxystd 方案或本项目的 C++ Bridge 方案
+- **中期**: Fork Kotlin 编译器，实现完整的 KonanTarget 支持
+- **长期**: 推动 JetBrains 官方支持
+
+详细内容请阅读：
+- ⭐ **[06-为Kotlin_Native添加HarmonyOS目标分析报告.md](docs/06-为Kotlin_Native添加HarmonyOS目标分析报告.md)** - 完整技术分析
+- ⭐ **[07-MVP实现指南.md](docs/07-MVP实现指南.md)** - 4周实施计划
+
 ## 文档
 
-### 分析报告
-[docs/01-KuiklyUI分析报告.md](docs/01-KuiklyUI分析报告.md)
+### 核心研究文档（必读）
+
+#### [06-为Kotlin_Native添加HarmonyOS目标分析报告.md](docs/06-为Kotlin_Native添加HarmonyOS目标分析报告.md)
+
+**内容**：
+- ✅ 两种实现方案的深度对比（zxystd vs Tencent）
+- ✅ Kotlin Native 编译器架构分析
+- ✅ KonanTarget 扩展的 6 个核心步骤详解
+- ✅ LLVM 工具链配置要点
+- ✅ Cinterop 实现指南
+- ✅ 技术挑战和解决方案
+
+**适合**：想要深入理解 Kotlin Native 目标支持原理的开发者
+
+#### [07-MVP实现指南.md](docs/07-MVP实现指南.md)
+
+**内容**：
+- ✅ 完整的 4 周 MVP 实施计划
+- ✅ Gradle 插件完整代码示例
+- ✅ Hello World 示例项目
+- ✅ CI/CD 配置（GitHub Actions）
+- ✅ Maven Central 发布流程
+- ✅ 验收标准和时间线
+
+**适合**：想要动手实现 Kotlin Native HarmonyOS 支持的开发者
+
+### C++ Bridge 实现文档
+
+#### [01-KuiklyUI分析报告.md](docs/01-KuiklyUI分析报告.md)
 
 详细分析了 KuiklyUI 项目的实现方案，包括项目结构、构建系统、HarmonyOS 集成技术等。
 
@@ -298,11 +396,24 @@ A: 当前只支持 ARM64。要支持 x86_64 模拟器，需要添加 `linuxX64` 
 
 ## 参考资源
 
-- [KuiklyUI 官方仓库](https://github.com/Tencent-TDS/KuiklyUI)
+### Kotlin Native HarmonyOS 实现
+- [zxystd/Kotlin-OHOS](https://github.com/zxystd/Kotlin-OHOS) - 社区开源的 Kotlin Native HarmonyOS 支持
+- [Tencent-TDS/ovCompose-sample](https://github.com/Tencent-TDS/ovCompose-sample) - 腾讯 ovCompose 示例项目
+- [Tencent-TDS/KuiklyUI](https://github.com/Tencent-TDS/KuiklyUI) - 腾讯跨平台 UI 框架
+
+### 官方文档
 - [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)
 - [Kotlin Native](https://kotlinlang.org/docs/native-overview.html)
 - [Kotlin C Interop](https://kotlinlang.org/docs/native-c-interop.html)
 - [HarmonyOS 开发文档](https://developer.harmonyos.com)
+
+### 社区讨论
+- [Feature Request: HarmonyOS support #4155](https://github.com/JetBrains/compose-multiplatform/issues/4155)
+- [KMP模块鸿蒙Kotlin/Native适配 #346](https://github.com/Tencent-TDS/KuiklyUI/issues/346)
+
+### Kotlin 编译器源码
+- [JetBrains/kotlin](https://github.com/JetBrains/kotlin) - Kotlin 编译器主仓库
+- [KonanTarget.kt](https://github.com/JetBrains/kotlin-native-shared/blob/master/src/main/kotlin/org/jetbrains/kotlin/konan/target/KonanTarget.kt) - 目标平台定义
 
 ## 许可证
 
