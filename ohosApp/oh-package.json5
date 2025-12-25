@@ -1,0 +1,13 @@
+{
+  "modelVersion": "6.0.1",
+  "name": "ohosapp",
+  "version": "1.0.0",
+  "description": "KMP HarmonyOS MVP Application",
+  "main": "",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

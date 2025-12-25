@@ -1,0 +1,9 @@
+node_modules
+oh_modules
+.idea
+build
+.hvigor
+hvigor/hvigor-wrapper.js
+local.properties
+*.hap
+*.app

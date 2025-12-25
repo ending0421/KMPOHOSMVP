@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "KMP HarmonyOS MVP"
+    },
+    {
+      "name": "app_desc",
+      "value": "Kotlin Multiplatform HarmonyOS MVP Application"
+    }
+  ]
+}

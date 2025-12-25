@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "Bash(chmod:*)",
+      "Bash(./gradlew:*)",
+      "Bash(test:*)",
+      "Bash(tree:*)",
+      "Bash(ls:*)",
+      "WebSearch",
+      "Bash(./build_android_ios.sh:*)",
+      "Bash(./build_ohos.sh:*)",
+      "Bash(wc:*)",
+      "Bash(hvigorw --help:*)",
+      "Bash(cat:*)",
+      "Bash(otool:*)"
+    ]
+  }
+}

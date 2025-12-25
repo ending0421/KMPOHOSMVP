@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "KMP HarmonyOS MVP module description"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Entry ability for KMP HarmonyOS application"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "KMP OHOS MVP"
+    }
+  ]
+}

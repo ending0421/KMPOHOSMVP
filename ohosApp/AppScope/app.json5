@@ -1,0 +1,13 @@
+{
+  "app": {
+    "bundleName": "com.ending0421.kmpohosmvp",
+    "vendor": "ending0421",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "label": "$string:app_name",
+    "icon": "$media:layered_image",
+    "minAPIVersion": 12,
+    "targetAPIVersion": 12,
+  }
+}
+

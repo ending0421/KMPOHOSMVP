@@ -1,0 +1,10 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "Entry module for KMP HarmonyOS application",
+  "main": "./src/main/ets/entryability/EntryAbility.ets",
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+  }
+}
