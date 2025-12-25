@@ -471,12 +471,12 @@ const success = nativeModule.kuikly_init();
 
 ### 6.1 Kotlin 和 Gradle
 
-| 工具 | 标准构建 | HarmonyOS 构建 |
-|------|---------|---------------|
-| Kotlin | 1.9.x - 2.1.x | 2.0.21-KBA-010 |
-| Gradle | 7.x - 8.x | 8.0 |
-| Compose | 1.7.3 | 1.7.3-kuikly1 |
-| KSP | 标准版本 | 2.0.21-1.0.27 |
+| 工具      | 标准构建          | HarmonyOS 构建   |
+|---------|---------------|----------------|
+| Kotlin  | 1.9.x - 2.1.x | 2.0.21-KBA-010 |
+| Gradle  | 7.x - 8.x     | 8.0            |
+| Compose | 1.7.3         | 1.7.3-kuikly1  |
+| KSP     | 标准版本          | 2.0.21-1.0.27  |
 
 ### 6.2 HarmonyOS 环境
 
